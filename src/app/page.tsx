@@ -166,8 +166,10 @@ export default function HomePage() {
                   <Github className="h-4 w-4" />
                 </a>
               </Button>
-              <Button size="sm">
-                Get Started
+              <Button size="sm" asChild>
+                <a href="/editor">
+                  Get Started
+                </a>
               </Button>
             </div>
           </div>
@@ -194,9 +196,11 @@ export default function HomePage() {
               Powered by the complete PixiJS ecosystem for professional-grade results.
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
-              <Button size="lg" className="text-lg">
-                <Play className="mr-2 h-5 w-5" />
-                Start Creating
+              <Button size="lg" className="text-lg" asChild>
+                <a href="/editor">
+                  <Play className="mr-2 h-5 w-5" />
+                  Start Creating
+                </a>
               </Button>
               <Button variant="outline" size="lg" className="text-lg">
                 <Code className="mr-2 h-5 w-5" />
