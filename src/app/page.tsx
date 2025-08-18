@@ -159,6 +159,12 @@ export default function HomePage() {
               <a href="#demo" className="text-sm font-medium hover:text-primary transition-colors">
                 Demo
               </a>
+              <a href="/enhanced-editor" className="text-sm font-medium hover:text-primary transition-colors">
+                Enhanced Editor
+              </a>
+              <a href="/interactive-demo" className="text-sm font-medium hover:text-primary transition-colors">
+                Interactive Demo
+              </a>
             </nav>
             <div className="flex items-center space-x-2">
               <Button variant="ghost" size="sm" asChild>
@@ -197,14 +203,22 @@ export default function HomePage() {
             </p>
             <div className="flex flex-col gap-4 sm:flex-row sm:justify-center">
               <Button size="lg" className="text-lg" asChild>
-                <a href="/editor">
-                  <Play className="mr-2 h-5 w-5" />
-                  Start Creating
+                <a href="/enhanced-editor">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Enhanced Editor
                 </a>
               </Button>
-              <Button variant="outline" size="lg" className="text-lg">
-                <Code className="mr-2 h-5 w-5" />
-                View Documentation
+              <Button variant="outline" size="lg" className="text-lg" asChild>
+                <a href="/editor">
+                  <Play className="mr-2 h-5 w-5" />
+                  Basic Editor
+                </a>
+              </Button>
+              <Button variant="outline" size="lg" className="text-lg" asChild>
+                <a href="/interactive-demo">
+                  <Code className="mr-2 h-5 w-5" />
+                  Interactive Demo
+                </a>
               </Button>
             </div>
           </div>

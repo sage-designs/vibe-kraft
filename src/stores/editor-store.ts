@@ -9,26 +9,40 @@ import { immer } from 'zustand/middleware/immer'
 import type { Container } from 'pixi.js'
 
 // Editor types available in the system
-export type EditorType = 
-  | 'visual-effects' 
-  | 'sound' 
-  | 'layout' 
-  | 'ui-components' 
-  | 'animation' 
+export type EditorType =
+  | 'visual-effects'
+  | 'sound'
+  | 'layout'
+  | 'ui-components'
+  | 'animation'
   | 'game'
 
 // Tool types for different editors
-export type ToolType = 
-  | 'select' 
-  | 'move' 
-  | 'rotate' 
-  | 'scale' 
-  | 'draw' 
-  | 'text' 
-  | 'image' 
+export type ToolType =
+  | 'select'
+  | 'move'
+  | 'rotate'
+  | 'scale'
+  | 'draw'
+  | 'text'
+  | 'image'
   | 'sound'
   | 'filter'
   | 'animation'
+  | 'timeline'
+  | 'particles'
+  | 'effects'
+  | 'interaction'
+
+// Advanced features state
+export interface AdvancedFeaturesState {
+  timelineEnabled: boolean
+  particlesEnabled: boolean
+  effectsEnabled: boolean
+  interactionsEnabled: boolean
+  performanceMode: 'high' | 'medium' | 'low'
+  activeTemplate: string | null
+}
 
 // Component representation in the editor
 export interface EditorComponent {
@@ -87,32 +101,39 @@ export interface EditorState {
   // Current editor configuration
   currentEditor: EditorType
   currentTool: ToolType
-  
+
   // Component management
   components: Map<string, EditorComponent>
   selectedComponents: string[]
   hoveredComponent: string | null
-  
+
   // Canvas configuration
   canvasSize: { width: number; height: number }
   grid: GridConfig
   camera: CameraConfig
-  
+
   // History management
   history: HistoryEntry[]
   historyIndex: number
   maxHistorySize: number
-  
+
   // UI state
   isPlaying: boolean
   showGrid: boolean
   showRulers: boolean
   showBounds: boolean
-  
+
   // Performance metrics
   fps: number
   renderTime: number
   memoryUsage: number
+
+  // Advanced features
+  advancedFeatures: AdvancedFeaturesState
+
+  // Panel states
+  showAdvancedPanel: boolean
+  advancedPanelTab: 'timeline' | 'particles' | 'effects' | 'templates' | 'performance'
 }
 
 // Editor store actions interface
@@ -164,7 +185,16 @@ export interface EditorActions {
   
   // Performance monitoring
   updatePerformanceMetrics: (metrics: { fps: number; renderTime: number; memoryUsage: number }) => void
-  
+
+  // Advanced features actions
+  toggleAdvancedFeature: (feature: keyof AdvancedFeaturesState, value?: boolean) => void
+  setPerformanceMode: (mode: 'high' | 'medium' | 'low') => void
+  setActiveTemplate: (templateId: string | null) => void
+
+  // Panel management
+  toggleAdvancedPanel: () => void
+  setAdvancedPanelTab: (tab: 'timeline' | 'particles' | 'effects' | 'templates' | 'performance') => void
+
   // Utility functions
   getComponent: (id: string) => EditorComponent | undefined
   getSelectedComponents: () => EditorComponent[]
@@ -179,11 +209,11 @@ export type EditorStore = EditorState & EditorActions
 const defaultState: EditorState = {
   currentEditor: 'visual-effects',
   currentTool: 'select',
-  
+
   components: new Map(),
   selectedComponents: [],
   hoveredComponent: null,
-  
+
   canvasSize: { width: 1024, height: 768 },
   grid: {
     enabled: true,
@@ -199,19 +229,33 @@ const defaultState: EditorState = {
     minZoom: 0.1,
     maxZoom: 5
   },
-  
+
   history: [],
   historyIndex: -1,
   maxHistorySize: 50,
-  
+
   isPlaying: false,
   showGrid: true,
   showRulers: false,
   showBounds: false,
-  
+
   fps: 60,
   renderTime: 0,
-  memoryUsage: 0
+  memoryUsage: 0,
+
+  // Advanced features
+  advancedFeatures: {
+    timelineEnabled: false,
+    particlesEnabled: false,
+    effectsEnabled: false,
+    interactionsEnabled: false,
+    performanceMode: 'high',
+    activeTemplate: null
+  },
+
+  // Panel states
+  showAdvancedPanel: false,
+  advancedPanelTab: 'timeline'
 }
 
 // Create the editor store
@@ -268,7 +312,7 @@ export const useEditorStore = create<EditorStore>()(
         
         removeComponent: (id) => set((state) => {
           state.components.delete(id)
-          state.selectedComponents = state.selectedComponents.filter(cid => cid !== id)
+            state.selectedComponents = state.selectedComponents.filter((cid: string) => cid !== id)
           if (state.hoveredComponent === id) {
             state.hoveredComponent = null
           }
@@ -476,12 +520,34 @@ export const useEditorStore = create<EditorStore>()(
         findComponentByPixiObject: (pixiObject) => {
           const components = Array.from(get().components.values())
           return components.find(component => component.pixiObject === pixiObject)
-        }
-      })),
-      {
-        name: 'editor-store',
-        version: 1
-      }
+        },
+
+        // Advanced features actions
+        toggleAdvancedFeature: (feature, value) => set((state) => {
+          if (typeof value === 'boolean') {
+            state.advancedFeatures[feature] = value as any
+          } else {
+            state.advancedFeatures[feature] = !state.advancedFeatures[feature] as any
+          }
+        }),
+
+        setPerformanceMode: (mode) => set((state) => {
+          state.advancedFeatures.performanceMode = mode
+        }),
+
+        setActiveTemplate: (templateId) => set((state) => {
+          state.advancedFeatures.activeTemplate = templateId
+        }),
+
+        // Panel management
+        toggleAdvancedPanel: () => set((state) => {
+          state.showAdvancedPanel = !state.showAdvancedPanel
+        }),
+
+        setAdvancedPanelTab: (tab) => set((state) => {
+          state.advancedPanelTab = tab
+        })
+      }))
     )
   )
 )
